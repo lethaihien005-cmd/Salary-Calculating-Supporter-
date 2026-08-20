@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lương Net</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-0:#080b14;
+    --bg-1:#0d1220;
+    --panel:rgba(255,255,255,0.035);
+    --panel-hi:rgba(255,255,255,0.055);
+    --border:rgba(255,255,255,0.09);
+    --border-hi:rgba(139,124,255,0.5);
+    --violet:#8b7cff;
+    --cyan:#43e7d8;
+    --amber:#ffb648;
+    --coral:#ff6b81;
+    --hi:#eef0f9;
+    --mid:#9aa3be;
+    --low:#5b6280;
+    --mono:'JetBrains Mono', ui-monospace, monospace;
+    --sans:'Inter', -apple-system, sans-serif;
+    --ease:cubic-bezier(.22,1,.36,1);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:var(--sans);
+    color:var(--hi);
+    background:
+      radial-gradient(ellipse 900px 500px at 15% -10%, rgba(139,124,255,0.16), transparent 60%),
+      radial-gradient(ellipse 700px 500px at 100% 10%, rgba(67,231,216,0.10), transparent 55%),
+      linear-gradient(180deg, var(--bg-0), var(--bg-1));
+    background-attachment:fixed;
+    min-height:100vh;
+    padding:28px 18px 40px;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  .wrap{max-width:1080px;margin:0 auto;}
+
+  @keyframes fadeUp{
+    from{opacity:0; transform:translateY(14px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+  @keyframes floatGlow{
+    0%,100%{transform:translate(0,0);}
+    50%{transform:translate(-14px,10px);}
+  }
+  @keyframes flashRow{
+    0%{background:rgba(139,124,255,0.16);}
+    100%{background:transparent;}
+  }
+  @keyframes popIn{
+    0%{transform:scale(.85); opacity:0;}
+    60%{transform:scale(1.06); opacity:1;}
+    100%{transform:scale(1);}
+  }
+  @keyframes shimmer{
+    0%{background-position:-200% 0;}
+    100%{background-position:200% 0;}
+  }
+
+  .bg-orb{
+    position:fixed;
+    width:420px;height:420px;
+    border-radius:50%;
+    filter:blur(90px);
+    opacity:.22;
+    z-index:-1;
+    animation:floatGlow 14s ease-in-out infinite;
+  }
+  .bg-orb.o1{background:var(--violet); top:-120px; left:-100px;}
+  .bg-orb.o2{background:var(--cyan); bottom:-140px; right:-120px; animation-delay:-6s;}
+
+  .topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:22px;
+    padding-bottom:16px;
+    border-bottom:1px solid var(--border);
+    animation:fadeUp .5s var(--ease) both;
+  }
+  .brand{display:flex; align-items:center; gap:10px;}
+  .brand .mark{
+    width:30px;height:30px;
+    border-radius:8px;
+    background:linear-gradient(135deg, var(--violet), var(--cyan));
+    background-size:200% 100%;
+    animation:shimmer 5s linear infinite;
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--mono);
+    font-weight:800;
+    font-size:14px;
+    color:#0a0d16;
+  }
+  .brand .title{font-weight:700; font-size:15px; letter-spacing:.2px;}
+  .topbar .tag{
+    font-family:var(--mono);
+    font-size:11px;
+    color:var(--low);
+    letter-spacing:.5px;
+  }
+
+  .grid{
+    display:grid;
+    grid-template-columns:1.05fr 0.95fr;
+    gap:16px;
+    align-items:start;
+  }
+  @media (max-width:880px){ .grid{grid-template-columns:1fr;} }
+
+  .panel{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:22px;
+    backdrop-filter:blur(14px);
+    animation:fadeUp .55s var(--ease) both;
+    transition:border-color .3s var(--ease), transform .3s var(--ease), box-shadow .3s var(--ease);
+  }
+  .panel:hover{
+    border-color:rgba(255,255,255,0.16);
+    box-shadow:0 18px 50px -22px rgba(0,0,0,0.55);
+  }
+  .panel:nth-of-type(2){animation-delay:.08s;}
+
+  .panel-label{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:1.5px;
+    color:var(--low);
+    text-transform:uppercase;
+    margin-bottom:16px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .panel-label::after{
+    content:'';
+    flex:1;
+    height:1px;
+    background:linear-gradient(90deg, var(--border), transparent);
+  }
+
+  .gross-field{position:relative; margin-bottom:16px;}
+  .gross-field input{
+    width:100%;
+    background:transparent;
+    border:none;
+    outline:none;
+    font-family:var(--mono);
+    font-weight:700;
+    font-size:clamp(28px,5.5vw,38px);
+    color:var(--hi);
+    padding:4px 0 10px;
+    letter-spacing:-0.5px;
+    caret-color:var(--cyan);
+    transition:color .2s;
+  }
+  .gross-field input::placeholder{color:var(--low);opacity:.6;}
+  .gross-field .unit{
+    position:absolute;
+    right:0;
+    bottom:14px;
+    font-family:var(--mono);
+    font-size:13px;
+    color:var(--low);
+    transition:color .3s, transform .3s var(--ease);
+  }
+  .gross-field.focused .unit{color:var(--cyan); transform:translateX(-2px);}
+  .underline{
+    height:2px;
+    border-radius:2px;
+    background:var(--border);
+    position:relative;
+    overflow:hidden;
+  }
+  .underline::after{
+    content:'';
+    position:absolute;
+    inset:0;
+    background:linear-gradient(90deg, var(--violet), var(--cyan));
+    transform:scaleX(0);
+    transform-origin:left;
+    transition:transform .35s var(--ease);
+  }
+  .gross-field.focused ~ .underline::after{transform:scaleX(1);}
+
+  .row2{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px;
+    margin:20px 0;
+  }
+  .field-sm label{
+    display:block;
+    font-family:var(--mono);
+    font-size:10.5px;
+    letter-spacing:.8px;
+    color:var(--low);
+    text-transform:uppercase;
+    margin-bottom:9px;
+  }
+
+  .segctrl{
+    position:relative;
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    background:var(--panel-hi);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:3px;
+    height:40px;
+  }
+  .seg-indicator{
+    position:absolute;
+    top:3px; left:3px;
+    width:calc(25% - 3px);
+    height:calc(100% - 6px);
+    background:linear-gradient(135deg, var(--violet), var(--cyan));
+    border-radius:7px;
+    transition:transform .32s var(--ease);
+    z-index:0;
+  }
+  .segctrl button{
+    position:relative;
+    z-index:1;
+    background:none;
+    border:none;
+    font-family:var(--mono);
+    font-size:12.5px;
+    font-weight:700;
+    color:var(--mid);
+    cursor:pointer;
+    transition:color .25s;
+  }
+  .segctrl button.active{color:#0a0d16;}
+
+  .stepper{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    background:var(--panel-hi);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:4px;
+    height:40px;
+  }
+  .stepper button{
+    width:32px;height:32px;
+    border-radius:7px;
+    border:none;
+    background:rgba(255,255,255,0.06);
+    color:var(--hi);
+    font-family:var(--mono);
+    font-size:16px;
+    font-weight:700;
+    cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    transition:background .2s, transform .12s;
+  }
+  .stepper button:hover{background:rgba(139,124,255,0.25);}
+  .stepper button:active{transform:scale(.88);}
+  .stepper .val{
+    font-family:var(--mono);
+    font-weight:700;
+    font-size:15px;
+    color:var(--hi);
+    min-width:24px;
+    text-align:center;
+  }
+  .stepper .val.bump{animation:popIn .28s var(--ease);}
+
+  .chips{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px;}
+  .chip{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    padding:9px 14px;
+    border-radius:999px;
+    border:1px solid var(--border);
+    background:var(--panel-hi);
+    font-size:12.5px;
+    font-weight:600;
+    color:var(--mid);
+    cursor:pointer;
+    user-select:none;
+    transition:.2s var(--ease);
+  }
+  .chip:hover{transform:translateY(-1px); border-color:rgba(255,255,255,0.2);}
+  .chip:active{transform:translateY(0) scale(.97);}
+  .chip .dot{
+    width:7px;height:7px;
+    border-radius:50%;
+    background:var(--low);
+    transition:.2s;
+  }
+  .chip.on{border-color:var(--border-hi); background:rgba(139,124,255,0.12); color:var(--hi);}
+  .chip.on .dot{background:var(--cyan); box-shadow:0 0 8px var(--cyan);}
+
+  .adv-toggle{
+    font-family:var(--mono);
+    font-size:11.5px;
+    color:var(--violet);
+    background:none;
+    border:none;
+    cursor:pointer;
+    padding:0;
+    display:flex;
+    align-items:center;
+    gap:6px;
+    letter-spacing:.3px;
+    transition:color .2s;
+  }
+  .adv-toggle:hover{color:var(--cyan);}
+  .adv-toggle .chev{transition:transform .25s var(--ease); display:inline-block;}
+  .adv-toggle.open .chev{transform:rotate(90deg);}
+  .adv-panel{
+    max-height:0;
+    overflow:hidden;
+    transition:max-height .3s var(--ease), opacity .25s ease, margin .3s var(--ease);
+    opacity:0;
+  }
+  .adv-panel.open{max-height:280px; opacity:1; margin-top:14px;}
+  .adv-input{
+    width:100%;
+    padding:11px 12px;
+    font-family:var(--sans);
+    font-size:14px;
+    font-weight:600;
+    border-radius:10px;
+    border:1px solid var(--border);
+    outline:none;
+    background:var(--panel-hi);
+    color:var(--hi);
+    transition:border-color .15s, background .15s;
+  }
+  .adv-input:focus{border-color:var(--border-hi); background:rgba(139,124,255,0.08);}
+
+  .result-panel{position:sticky; top:20px; overflow:hidden;}
+  .result-panel::before{
+    content:'';
+    position:absolute;
+    top:0;left:0;right:0;height:2px;
+    background:linear-gradient(90deg, var(--violet), var(--cyan));
+    background-size:200% 100%;
+    animation:shimmer 6s linear infinite;
+  }
+  .readout{text-align:left; margin-bottom:18px;}
+  .readout .rlabel{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:1.5px;
+    color:var(--low);
+    text-transform:uppercase;
+    margin-bottom:6px;
+  }
+  .readout .rvalue{
+    font-family:var(--mono);
+    font-weight:800;
+    font-size:clamp(32px,6vw,46px);
+    letter-spacing:-1px;
+    background:linear-gradient(90deg,#fff,var(--cyan) 80%);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    transition:filter .4s;
+    font-variant-numeric:tabular-nums;
+    display:inline-block;
+  }
+  .readout .rvalue.pulse{filter:drop-shadow(0 0 16px rgba(67,231,216,0.6));}
+  .readout .rpct{
+    font-family:var(--mono);
+    font-size:12.5px;
+    color:var(--mid);
+    margin-top:4px;
+    transition:opacity .2s;
+  }
+
+  .segbar{
+    display:flex;
+    height:8px;
+    border-radius:999px;
+    overflow:hidden;
+    background:rgba(255,255,255,0.06);
+    margin-bottom:16px;
+  }
+  .segbar span{height:100%; transition:width .55s var(--ease);}
+  .seglegend{
+    display:flex; gap:14px; flex-wrap:wrap;
+    font-family:var(--mono); font-size:11px; color:var(--mid);
+    margin-bottom:20px;
+  }
+  .seglegend span{display:inline-flex; align-items:center; gap:5px; transition:color .2s;}
+  .seglegend i{width:7px;height:7px;border-radius:50%;display:inline-block;}
+
+  .lines{border-top:1px solid var(--border);}
+  .line{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    padding:11px 2px;
+    border-bottom:1px solid var(--border);
+    border-radius:6px;
+    transition:background .2s;
+  }
+  .line.updated{animation:flashRow .7s ease-out;}
+  .line .ll{font-size:13px; color:var(--mid); font-weight:500;}
+  .line .ll small{
+    display:block;
+    font-family:var(--mono);
+    font-size:10px;
+    color:var(--low);
+    margin-top:2px;
+    font-weight:400;
+  }
+  .line .lv{
+    font-family:var(--mono);
+    font-weight:600;
+    font-size:13.5px;
+    font-variant-numeric:tabular-nums;
+    transition:color .2s;
+  }
+  .line.deduct .lv{color:var(--coral);}
+  .line.add .lv{color:var(--cyan);}
+  .line.final{border-bottom:none; padding-top:16px;}
+  .line.final .ll{
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    color:var(--hi);
+    font-weight:700;
+  }
+  .line.final .lv{font-size:18px; color:var(--cyan);}
+
+  footer{
+    text-align:center;
+    font-family:var(--mono);
+    font-size:10.5px;
+    color:var(--low);
+    margin-top:26px;
+    letter-spacing:.3px;
+    animation:fadeUp .6s var(--ease) both;
+    animation-delay:.15s;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important; transition:none !important;}
+  }
+</style>
+</head>
+<body>
+<div class="bg-orb o1"></div>
+<div class="bg-orb o2"></div>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="brand">
+      <div class="mark">₫</div>
+      <div class="title">Lương Net</div>
+    </div>
+    <div class="tag">NĐ 253/2026/NĐ-CP</div>
+  </div>
+
+  <div class="grid">
+
+    <!-- INPUT -->
+    <div class="panel">
+      <div class="panel-label">Nhập liệu</div>
+
+      <div class="gross-field" id="grossWrap">
+        <input type="text" id="gross" inputmode="numeric" placeholder="0" autocomplete="off">
+        <span class="unit">VNĐ / THÁNG</span>
+      </div>
+      <div class="underline"></div>
+
+      <div class="row2">
+        <div class="field-sm">
+          <label>Vùng lương tối thiểu</label>
+          <div class="segctrl" id="regionCtrl">
+            <div class="seg-indicator" id="segIndicator"></div>
+            <button type="button" data-region="1" class="active">I</button>
+            <button type="button" data-region="2">II</button>
+            <button type="button" data-region="3">III</button>
+            <button type="button" data-region="4">IV</button>
+          </div>
+        </div>
+        <div class="field-sm">
+          <label>Người phụ thuộc</label>
+          <div class="stepper" id="depStepper">
+            <button type="button" id="depMinus">−</button>
+            <span class="val" id="depVal">0</span>
+            <button type="button" id="depPlus">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="chips">
+        <div class="chip on" id="chipInsurance">
+          <span class="dot"></span> Bảo hiểm bắt buộc
+        </div>
+        <div class="chip" id="chipUnion">
+          <span class="dot"></span> Đoàn phí 1%
+        </div>
+      </div>
+
+      <button class="adv-toggle" id="advToggle" type="button"><span class="chev">▸</span> Giảm trừ &amp; phụ cấp khác</button>
+      <div class="adv-panel" id="advPanel">
+        <div class="field-sm">
+          <label>Phụ cấp miễn thuế (VD: ăn ca ≤1,2tr, xăng xe...)</label>
+          <input type="text" class="adv-input" id="allowance" inputmode="numeric" placeholder="0 VNĐ">
+        </div>
+        <div class="field-sm" style="margin-top:12px">
+          <label>Chi phí y tế/tháng · có hoá đơn (tối đa 23tr/năm)</label>
+          <input type="text" class="adv-input" id="medExpense" inputmode="numeric" placeholder="0 VNĐ">
+        </div>
+        <div class="field-sm" style="margin-top:12px">
+          <label>Chi phí giáo dục/tháng · có hoá đơn (tối đa 24tr/năm)</label>
+          <input type="text" class="adv-input" id="eduExpense" inputmode="numeric" placeholder="0 VNĐ">
+        </div>
+      </div>
+    </div>
+
+    <!-- RESULT -->
+    <div class="panel result-panel">
+      <div class="panel-label">Thực nhận</div>
+
+      <div class="readout">
+        <div class="rlabel">Net / tháng</div>
+        <div class="rvalue" id="netValue">0 đ</div>
+        <div class="rpct" id="netPct">— % gross</div>
+      </div>
+
+      <div class="segbar" id="bar"></div>
+      <div class="seglegend" id="legend"></div>
+
+      <div class="lines" id="breakdown"></div>
+    </div>
+
+  </div>
+
+  <footer>THAM KHẢO · LUẬT THUẾ TNCN 2025 · NQ 110/2025/UBTVQH15 · NĐ 253/2026/NĐ-CP · NĐ 293/2025/NĐ-CP</footer>
+</div>
+
+<script>
+(function(){
+  var PARAMS = {
+    LUONG_CO_SO: 2530000,
+    TRAN_BHXH_BHYT: 50600000,
+    LUONG_TOI_THIEU_VUNG: { 1:5310000, 2:4730000, 3:4140000, 4:3700000 },
+    TY_LE_BHXH: 0.08,
+    TY_LE_BHYT: 0.015,
+    TY_LE_BHTN: 0.01,
+    TY_LE_DOAN_PHI: 0.01,
+    GIAM_TRU_BAN_THAN: 15500000,
+    GIAM_TRU_NGUOI_PHU_THUOC: 6200000,
+    GIAM_TRU_Y_TE_NAM: 23000000,
+    GIAM_TRU_GIAO_DUC_NAM: 24000000,
+    BAC_THUE: [
+      { den: 10000000,  thueSuat: 0.05, soTru: 0 },
+      { den: 30000000,  thueSuat: 0.10, soTru: 500000 },
+      { den: 60000000,  thueSuat: 0.20, soTru: 3500000 },
+      { den: 100000000, thueSuat: 0.30, soTru: 9500000 },
+      { den: Infinity,  thueSuat: 0.35, soTru: 14500000 }
+    ]
+  };
+
+  var state = { insurance:true, union:false, region:1, dependents:0 };
+  var lastNet = 0;
+  var prevSnapshot = {};
+
+  function fmt(n){ return Math.round(n||0).toLocaleString('vi-VN'); }
+
+  function parseMoney(str){
+    if(!str) return 0;
+    var digits = str.toString().replace(/[^0-9]/g,'');
+    return digits ? parseInt(digits,10) : 0;
+  }
+
+  function el(id){ return document.getElementById(id); }
+
+  function attachMoneyFormatter(id, onInput){
+    var node = el(id);
+    node.addEventListener('input', function(){
+      var val = parseMoney(node.value);
+      node.value = val ? val.toLocaleString('vi-VN') : '';
+      onInput && onInput();
+    });
+  }
+
+  function tinhThueTNCN(t){
+    if (t <= 0) return 0;
+    for (var i=0;i<PARAMS.BAC_THUE.length;i++){
+      var b = PARAMS.BAC_THUE[i];
+      if (t <= b.den) return Math.max(0, Math.round(t*b.thueSuat - b.soTru));
+    }
+    return 0;
+  }
+
+  function calculate(){
+    var gross = parseMoney(el('gross').value);
+    var region = state.region;
+    var dependents = state.dependents;
+    var nonTaxable = parseMoney(el('allowance').value);
+    var medExpense = Math.min(parseMoney(el('medExpense').value), PARAMS.GIAM_TRU_Y_TE_NAM/12);
+    var eduExpense = Math.min(parseMoney(el('eduExpense').value), PARAMS.GIAM_TRU_GIAO_DUC_NAM/12);
+
+    var bhxh=0, bhyt=0, bhtn=0, doanPhi=0;
+
+    if (state.insurance){
+      var baseBhxhBhyt = Math.min(gross, PARAMS.TRAN_BHXH_BHYT);
+      var tranBhtn = 20 * (PARAMS.LUONG_TOI_THIEU_VUNG[region] || PARAMS.LUONG_TOI_THIEU_VUNG[1]);
+      var baseBhtn = Math.min(gross, tranBhtn);
+      bhxh = Math.round(baseBhxhBhyt * PARAMS.TY_LE_BHXH);
+      bhyt = Math.round(baseBhxhBhyt * PARAMS.TY_LE_BHYT);
+      bhtn = Math.round(baseBhtn * PARAMS.TY_LE_BHTN);
+    }
+    if (state.union){
+      doanPhi = Math.round(Math.min(gross * PARAMS.TY_LE_DOAN_PHI, PARAMS.LUONG_CO_SO * 0.10));
+    }
+
+    var tongBH = bhxh + bhyt + bhtn;
+    var giamTru = PARAMS.GIAM_TRU_BAN_THAN + dependents * PARAMS.GIAM_TRU_NGUOI_PHU_THUOC;
+    var giamTruYtGd = medExpense + eduExpense;
+    var chiuThue = Math.max(0, gross - tongBH);
+    var tinhThue = Math.max(0, chiuThue - giamTru - giamTruYtGd);
+    var thue = tinhThueTNCN(tinhThue);
+    var net = gross - tongBH - doanPhi - thue + nonTaxable;
+
+    render({
+      gross:gross, tongBH:tongBH, doanPhi:doanPhi, giamTru:giamTru, giamTruYtGd:giamTruYtGd,
+      thue:thue, nonTaxable:nonTaxable, net:net
+    });
+  }
+
+  function animateNumber(elNode, from, to, dur){
+    var start = performance.now();
+    function step(now){
+      var p = Math.min(1, (now-start)/dur);
+      var eased = 1 - Math.pow(1-p, 3);
+      var val = Math.round(from + (to-from)*eased);
+      elNode.textContent = fmt(val) + ' đ';
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  function flash(id){
+    var node = el(id);
+    if(!node) return;
+    node.classList.remove('updated');
+    void node.offsetWidth;
+    node.classList.add('updated');
+  }
+
+  function render(r){
+    var netEl = el('netValue');
+    animateNumber(netEl, lastNet, r.net, 500);
+    lastNet = r.net;
+    netEl.classList.remove('pulse');
+    void netEl.offsetWidth;
+    netEl.classList.add('pulse');
+
+    var pct = r.gross > 0 ? (r.net / r.gross * 100) : 0;
+    el('netPct').textContent = (r.gross>0 ? pct.toFixed(1)+'% gross · '+fmt(r.gross)+' đ' : '— % gross');
+
+    var total = (r.gross + r.nonTaxable) || 1;
+    var segs = [
+      { v:r.tongBH+r.doanPhi, c:'var(--amber)' },
+      { v:r.thue, c:'var(--coral)' },
+      { v:Math.max(r.net,0), c:'var(--cyan)' }
+    ];
+    el('bar').innerHTML = segs.map(function(s){
+      return '<span style="width:'+Math.max(0,s.v/total*100).toFixed(2)+'%;background:'+s.c+'"></span>';
+    }).join('');
+    el('legend').innerHTML =
+      '<span><i style="background:var(--amber)"></i>Bảo hiểm '+fmt(r.tongBH+r.doanPhi)+'</span>' +
+      '<span><i style="background:var(--coral)"></i>Thuế '+fmt(r.thue)+'</span>' +
+      '<span><i style="background:var(--cyan)"></i>Net '+fmt(Math.max(r.net,0))+'</span>';
+
+    var rows = [
+      { id:'row-gross', l:'Gross', small:null, v:fmt(r.gross), cls:'' },
+      { id:'row-bh', l:'Bảo hiểm', small:'BHXH 8% · BHYT 1,5% · BHTN 1%', v:'−'+fmt(r.tongBH), cls:'deduct' }
+    ];
+    if (r.doanPhi>0) rows.push({ id:'row-doanphi', l:'Đoàn phí', small:null, v:'−'+fmt(r.doanPhi), cls:'deduct' });
+    rows.push({ id:'row-giamtru', l:'Giảm trừ gia cảnh', small:'bản thân + người phụ thuộc', v:fmt(r.giamTru), cls:'' });
+    if (r.giamTruYtGd>0) rows.push({ id:'row-ytgd', l:'Giảm trừ y tế/giáo dục', small:'NĐ 253/2026 · cần hoá đơn', v:fmt(r.giamTruYtGd), cls:'' });
+    rows.push({ id:'row-thue', l:'Thuế TNCN', small:'sau các khoản giảm trừ', v:'−'+fmt(r.thue), cls:'deduct' });
+    if (r.nonTaxable>0) rows.push({ id:'row-phucap', l:'Phụ cấp', small:null, v:'+'+fmt(r.nonTaxable), cls:'add' });
+    rows.push({ id:'row-net', l:'NET', small:null, v:fmt(r.net), cls:'final' });
+
+    el('breakdown').innerHTML = rows.map(function(row){
+      return '<div class="line '+row.cls+'" id="'+row.id+'">' +
+               '<div class="ll">'+row.l+(row.small?('<small>'+row.small+'</small>'):'')+'</div>' +
+               '<div class="lv">'+row.v+' đ</div>' +
+             '</div>';
+    }).join('');
+
+    Object.keys(prevSnapshot).forEach(function(key){});
+    ['row-bh','row-giamtru','row-ytgd','row-thue','row-net','row-doanphi','row-phucap'].forEach(function(id){
+      var node = document.getElementById(id);
+      if (node && prevSnapshot[id] !== undefined && prevSnapshot[id] !== node.querySelector('.lv').textContent){
+        flash(id);
+      }
+    });
+    var snap = {};
+    rows.forEach(function(row){ snap[row.id] = row.v + ' đ'; });
+    prevSnapshot = snap;
+  }
+
+  attachMoneyFormatter('gross', calculate);
+  attachMoneyFormatter('allowance', calculate);
+  attachMoneyFormatter('medExpense', calculate);
+  attachMoneyFormatter('eduExpense', calculate);
+
+  el('gross').addEventListener('focus', function(){ el('grossWrap').classList.add('focused'); });
+  el('gross').addEventListener('blur', function(){ el('grossWrap').classList.remove('focused'); });
+
+  var regionButtons = Array.prototype.slice.call(document.querySelectorAll('#regionCtrl button'));
+  var segIndicator = el('segIndicator');
+  function setRegion(region, animate){
+    state.region = region;
+    regionButtons.forEach(function(btn){
+      btn.classList.toggle('active', parseInt(btn.getAttribute('data-region'),10) === region);
+    });
+    var idx = region - 1;
+    segIndicator.style.transition = animate === false ? 'none' : '';
+    segIndicator.style.transform = 'translateX(' + (idx*100) + '%)';
+    calculate();
+  }
+  regionButtons.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      setRegion(parseInt(btn.getAttribute('data-region'),10));
+    });
+  });
+
+  function setDependents(n){
+    state.dependents = Math.max(0, Math.min(20, n));
+    var valEl = el('depVal');
+    valEl.textContent = state.dependents;
+    valEl.classList.remove('bump');
+    void valEl.offsetWidth;
+    valEl.classList.add('bump');
+    calculate();
+  }
+  el('depMinus').addEventListener('click', function(){ setDependents(state.dependents - 1); });
+  el('depPlus').addEventListener('click', function(){ setDependents(state.dependents + 1); });
+
+  el('chipInsurance').addEventListener('click', function(){
+    state.insurance = !state.insurance;
+    this.classList.toggle('on', state.insurance);
+    calculate();
+  });
+  el('chipUnion').addEventListener('click', function(){
+    state.union = !state.union;
+    this.classList.toggle('on', state.union);
+    calculate();
+  });
+
+  var advOpen = false;
+  el('advToggle').addEventListener('click', function(){
+    advOpen = !advOpen;
+    this.classList.toggle('open', advOpen);
+    el('advPanel').classList.toggle('open', advOpen);
+  });
+
+  document.addEventListener('DOMContentLoaded', function(){
+    el('gross').value = (25000000).toLocaleString('vi-VN');
+    setRegion(1, false);
+    setDependents(0);
+    calculate();
+  });
+})();
+</script>
+</body>
+</html>
